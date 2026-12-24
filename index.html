@@ -24,9 +24,10 @@ button:focus-visible{outline:4px solid var(--sun)}
 #msg{min-height:3rem}
 </style></head><body><main>
 <h1>Frog Hop Math</h1>
-<p>Answer 10 questions to hop to the flower.</p>
+<p>Answer 10 questions to hop to the chocolate.<br>Right answer: +2. Wrong answer: −1.</p>
+<p id="score" aria-live="polite"></p>
 <div class="row" id="levels"></div>
-<div id="pond"><span id="goal">🌸</span><span id="frog">🐸</span></div>
+<div id="pond"><span id="goal">🍫</span><span id="frog">🐸</span></div>
 <div id="q"></div>
 <div class="row" id="answers"></div>
 <p id="msg" aria-live="polite"></p>
@@ -34,11 +35,11 @@ button:focus-visible{outline:4px solid var(--sun)}
 </main>
 <script>
 const $=id=>document.getElementById(id),names=["Tadpole: up to 20","Froglet: up to 100","Bullfrog: times tables"];
-let level=0,hops,tries,first,a,ans,locked,timer;
+let level=0,hops,score,a,ans,locked,timer;
 const r=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
 function move(){$("frog").style.left=(2+hops*8)+"%"}
 function ask(){
-  locked=false;first=true;
+  locked=false;
   let x,y,op;
   if(level==2){x=r(2,10);y=r(2,10);op="×";ans=x*y}
   else{const m=level?100:20;
@@ -53,18 +54,19 @@ function ask(){
 }
 function pick(b,n){
   if(locked)return;
-  if(n!=ans){first=false;b.disabled=true;b.style.opacity=.35;$("msg").textContent="Not yet. Count it again and try another pad.";return}
-  locked=true;hops++;if(first)tries++;move();
+  if(n!=ans){score--;show();b.disabled=true;b.style.opacity=.35;$("msg").textContent="Not yet. Count it again and try another pad.";return}
+  locked=true;hops++;score+=2;show();move();
   $("frog").style.bottom="62px";setTimeout(()=>$("frog").style.bottom="34px",260);
   $("msg").textContent="Ribbit! That’s right.";
   timer=setTimeout(()=>{
     if(hops<10){$("msg").textContent="";ask()}
     else{$("q").textContent="You made it! 🎉";$("answers").replaceChildren();
-      $("msg").textContent=`${tries} of 10 right on the first try. ${"⭐".repeat(tries>8?3:tries>5?2:1)}`}
+      $("msg").textContent=`Your score: ${score} out of 20. ${"⭐".repeat(score>16?3:score>10?2:1)}`}
   },900);
 }
+function show(){$("score").textContent="Score: "+score}
 function start(){
-  clearTimeout(timer);hops=0;tries=0;move();$("msg").textContent="";
+  clearTimeout(timer);hops=0;score=0;show();move();$("msg").textContent="";
   [...$("levels").children].forEach((b,i)=>{b.className=i==level?"on":"";b.setAttribute("aria-pressed",i==level)});
   ask();
 }
