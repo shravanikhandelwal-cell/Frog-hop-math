@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Frog Hop Math</title>
+<meta name="claude:search" content="A math practice game for children aged 7 to 10. Players solve addition, subtraction and times table questions to hop a frog across a pond.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#dff3f7;--water:#8fd0dc;--ink:#123b45;--pad:#2f8f4e;--card:#fff;--sun:#ffd23f;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d2830;--water:#175463;--ink:#e8f7f9;--card:#163f4a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d2830;--water:#175463;--ink:#e8f7f9;--card:#163f4a;color-scheme:dark}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 Fredoka,"Trebuchet MS",sans-serif;text-align:center}
+main{max-width:34rem;margin:auto;padding:1rem}
+h1{margin:.2rem 0}
+button{font:600 1.1rem Fredoka,"Trebuchet MS",sans-serif;cursor:pointer;border:0;border-radius:99px;padding:.6rem 1rem;background:var(--card);color:var(--ink)}
+button:focus-visible{outline:4px solid var(--sun)}
+.on{background:var(--sun);color:#123b45}
+.row{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap}
+#pond{position:relative;height:110px;margin:1rem 0;background:var(--water);border-radius:24px}
+#frog{position:absolute;bottom:34px;font-size:2.8rem;transition:left .5s,bottom .25s}
+#goal{position:absolute;right:3%;bottom:30px;font-size:2.4rem}
+#q{font-size:3rem;font-weight:600;margin:.5rem}
+#answers button{width:6rem;height:6rem;background:var(--pad);color:#fff;font-size:2rem;border-radius:50%}
+#msg{min-height:3rem}
+</style></head><body><main>
+<h1>Frog Hop Math</h1>
+<p>Answer 10 questions to hop to the flower.</p>
+<div class="row" id="levels"></div>
+<div id="pond"><span id="goal">🌸</span><span id="frog">🐸</span></div>
+<div id="q"></div>
+<div class="row" id="answers"></div>
+<p id="msg" aria-live="polite"></p>
+<button id="again">Start over</button>
+</main>
+<script>
+const $=id=>document.getElementById(id),names=["Tadpole: up to 20","Froglet: up to 100","Bullfrog: times tables"];
+let level=0,hops,tries,first,a,ans,locked,timer;
+const r=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
+function move(){$("frog").style.left=(2+hops*8)+"%"}
+function ask(){
+  locked=false;first=true;
+  let x,y,op;
+  if(level==2){x=r(2,10);y=r(2,10);op="×";ans=x*y}
+  else{const m=level?100:20;
+    if(Math.random()<.5){ans=r(2,m);x=r(1,ans-1);y=ans-x;op="+"}
+    else{x=r(2,m);y=r(1,x-1);op="−";ans=x-y}}
+  $("q").textContent=`${x} ${op} ${y} = ?`;
+  a=new Set([ans]);
+  const near=level==2?[x,-x,y,-y,1,-1]:[1,-1,2,-2,10,-10];
+  while(a.size<3){const n=ans+near[r(0,5)];if(n>=0)a.add(n)}
+  $("answers").replaceChildren(...[...a].sort(()=>Math.random()-.5).map(n=>{
+    const b=document.createElement("button");b.textContent=n;b.onclick=()=>pick(b,n);return b}));
+}
+function pick(b,n){
+  if(locked)return;
+  if(n!=ans){first=false;b.disabled=true;b.style.opacity=.35;$("msg").textContent="Not yet. Count it again and try another pad.";return}
+  locked=true;hops++;if(first)tries++;move();
+  $("frog").style.bottom="62px";setTimeout(()=>$("frog").style.bottom="34px",260);
+  $("msg").textContent="Ribbit! That’s right.";
+  timer=setTimeout(()=>{
+    if(hops<10){$("msg").textContent="";ask()}
+    else{$("q").textContent="You made it! 🎉";$("answers").replaceChildren();
+      $("msg").textContent=`${tries} of 10 right on the first try. ${"⭐".repeat(tries>8?3:tries>5?2:1)}`}
+  },900);
+}
+function start(){
+  clearTimeout(timer);hops=0;tries=0;move();$("msg").textContent="";
+  [...$("levels").children].forEach((b,i)=>{b.className=i==level?"on":"";b.setAttribute("aria-pressed",i==level)});
+  ask();
+}
+names.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>{level=i;start()};$("levels").append(b)});
+$("again").onclick=start;
+start();
+</script></body></html>
